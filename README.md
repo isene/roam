@@ -4,7 +4,7 @@
 
 **Wi-Fi and VPN in the terminal, and nothing running while you are not looking.**
 
-![Rust](https://img.shields.io/badge/language-Rust-orange) ![Unlicense](https://img.shields.io/badge/license-Unlicense-green) ![Platform](https://img.shields.io/badge/platform-Linux-blue) ![Stay Amazing](https://img.shields.io/badge/Stay-Amazing-important) [![Energy: A](https://img.shields.io/badge/energy-A-008700)](https://github.com/isene/grade#grades-measured)
+![Rust](https://img.shields.io/badge/language-Rust-orange) ![Unlicense](https://img.shields.io/badge/license-Unlicense-green) ![Platform](https://img.shields.io/badge/platform-Linux-blue) ![Stay Amazing](https://img.shields.io/badge/Stay-Amazing-important) [![Energy class A](https://raw.githubusercontent.com/isene/grade/HEAD/badges/A.svg "Energy class A")](https://github.com/isene/grade#grades-measured)
 
 The networks in the air, the ones you have used, and what you are on now. Part of the [Fe₂O₃ Rust terminal suite](https://github.com/isene/fe2o3).
 
