@@ -78,6 +78,12 @@ Networks that want a user name and a certificate (work networks, eduroam). Those
 cargo install --path .
 ```
 
+## Energy
+
+The energy badge at the top works like the label on a fridge.
+[grade](https://github.com/isene/grade#grades-measured) measured roam while nobody used the laptop. It used under 0.1 mW, which is class A.
+The classes run from A, under 1 mW, to G, over 300 mW.
+
 ## License
 
 Public domain. Do what you like with it.
