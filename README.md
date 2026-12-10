@@ -72,6 +72,12 @@ A first try that fails leaves nothing behind, so the next try asks for the passw
 
 Networks that want a user name and a certificate (work networks, eduroam). Those still need `nmcli`.
 
+## On SlopOS
+
+[SlopOS](https://github.com/isene/slopos) has no NetworkManager and no system bus. Built with `cargo build --release --no-default-features`, roam reads SlopOS's own files in their place.
+
+`/dev/wifi` names the network the card is on, `/etc/wifi` lists the saved ones, and the log has what the last scan heard. Enter joins, `f` forgets. Leaving a network, the radio switch, metered marks, VPNs and `--watch` are not there yet.
+
 ## Install
 
 ```bash

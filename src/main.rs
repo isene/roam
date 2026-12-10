@@ -5,8 +5,23 @@
 //! and switch the radio off. It talks straight to NetworkManager, and it
 //! runs only while you look at it, where nm-applet sat in memory all day.
 
+#[cfg(feature = "nm")]
 mod nm;
+#[cfg(not(feature = "nm"))]
+#[path = "slop.rs"]
+mod nm;
+#[cfg(feature = "nm")]
 mod watch;
+/// SlopOS has no metered count and nothing to watch yet.
+#[cfg(not(feature = "nm"))]
+mod watch {
+    pub fn run() {
+        eprintln!("roam: --watch needs NetworkManager");
+    }
+    pub fn used_now() -> Option<(String, u64, u64)> {
+        None
+    }
+}
 
 use crust::{seq, style, Crust, Cursor, Input, Pane, Popup};
 use nm::{Lock, Look, Nm, Outcome};
