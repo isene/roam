@@ -152,7 +152,13 @@ impl Nm {
 }
 
 fn on_now() -> String {
-    fs::read_to_string(DEV).unwrap_or_default().trim_end_matches('\n').to_string()
+    first_line(&fs::read_to_string(DEV).unwrap_or_default())
+}
+
+/// /dev/wifi is the network's name, then its signal on a second line
+/// ("Name\n-56\n"); the name is the first line alone.
+fn first_line(text: &str) -> String {
+    text.lines().next().unwrap_or("").to_string()
 }
 
 /// The networks of the last scan, from the brick's lines in the log:
@@ -233,6 +239,13 @@ fn without(text: &str, name: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_network_is_the_first_line_of_dev_wifi() {
+        assert_eq!(first_line("Home\n-56\n"), "Home");
+        assert_eq!(first_line("Home\n"), "Home");
+        assert_eq!(first_line(""), "");
+    }
 
     #[test]
     fn the_last_scan_counts_and_the_strongest_of_a_name() {
