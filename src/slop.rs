@@ -102,8 +102,22 @@ impl Nm {
         Look { wifi_on: true, nets, vpns: Vec::new(), now }
     }
 
-    /// The brick scans each time it joins; there is no scan on its own.
-    pub fn scan(&self) {}
+    /// On no network, a write makes the brick scan and join at once. On a
+    /// network the same write would drop the link, so nothing is asked.
+    /// A second ask within ten seconds would stop the scan that runs.
+    pub fn scan(&self) {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static ASKED: AtomicU64 = AtomicU64::new(0);
+        if !on_now().is_empty() {
+            return;
+        }
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+        if now < ASKED.load(Ordering::Relaxed) + 10 {
+            return;
+        }
+        ASKED.store(now, Ordering::Relaxed);
+        let _ = fs::write(DEV, "join\n");
+    }
 
     /// Put the network first in /etc/wifi and tell the brick to join.
     pub fn connect(&self, net: &Net, password: Option<&str>) -> Result<(String, Option<String>), String> {
