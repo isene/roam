@@ -76,7 +76,7 @@ Networks that want a user name and a certificate (work networks, eduroam). Those
 
 [SlopOS](https://github.com/isene/slopos) has no NetworkManager and no system bus. Built with `cargo build --release --no-default-features`, roam reads SlopOS's own files in their place.
 
-`/dev/wifi` names the network the card is on, `/etc/wifi` lists the saved ones, and the log has what the last scan heard. Enter joins, `f` forgets. Leaving a network, the radio switch, metered marks, VPNs and `--watch` are not there yet.
+`/dev/wifi` names the network the card is on, `/etc/wifi` lists the saved ones, and the log has what the last scan heard. Enter joins, `f` forgets, `r` scans anew when on no network. `d` and `w` switch the radio off (SlopOS is on one network at most), and `w` or Enter switches it on again. Metered marks, VPNs and `--watch` are not there: SlopOS counts no data per network and runs no VPN.
 
 ## Install
 

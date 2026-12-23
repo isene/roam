@@ -1,6 +1,7 @@
 //! SlopOS in place of NetworkManager: the same calls as nm.rs, on three
 //! files. /dev/wifi names the network the card is on, and a write to it
-//! makes the wifi brick read /etc/wifi anew and join. /etc/wifi holds
+//! makes the wifi brick read /etc/wifi anew and join; a write of "off"
+//! makes it leave and sleep until the next other write. /etc/wifi holds
 //! the saved networks, the first one tried first. /proc/log has the
 //! lines the brick wrote for each network its last scan heard.
 //!
@@ -99,7 +100,9 @@ impl Nm {
         // The live one first, then saved ones, then the strongest.
         nets.sort_by_key(|n| (n.active.is_none(), n.saved.is_none(), 255 - n.strength));
         let now = if on.is_empty() { "on no network".to_string() } else { format!("on {on}") };
-        Look { wifi_on: true, nets, vpns: Vec::new(), now }
+        let wifi_on = !off_now();
+        let now = if wifi_on { now } else { "the radio is off".to_string() };
+        Look { wifi_on, nets, vpns: Vec::new(), now }
     }
 
     /// On no network, a write makes the brick scan and join at once. On a
@@ -108,7 +111,7 @@ impl Nm {
     pub fn scan(&self) {
         use std::sync::atomic::{AtomicU64, Ordering};
         static ASKED: AtomicU64 = AtomicU64::new(0);
-        if !on_now().is_empty() {
+        if !on_now().is_empty() || off_now() {
             return;
         }
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
@@ -148,16 +151,18 @@ impl Nm {
         fs::write(SAVED, without(&old, name)).map_err(|e| e.to_string())
     }
 
+    /// SlopOS is on one network at most, so to leave it is to switch
+    /// the radio off; Enter on a network or w switches it on again.
     pub fn disconnect(&self, _active: &str) -> Result<(), String> {
-        Err(NOT_YET.into())
+        self.set_wifi(false)
     }
 
     pub fn set_metered(&self, _saved: &str, _on: bool) -> Result<(), String> {
         Err(NOT_YET.into())
     }
 
-    pub fn set_wifi(&self, _on: bool) -> Result<(), String> {
-        Err(NOT_YET.into())
+    pub fn set_wifi(&self, on: bool) -> Result<(), String> {
+        fs::write(DEV, if on { "join\n" } else { "off\n" }).map_err(|e| e.to_string())
     }
 
     pub fn vpn_up(&self, _conn: &str) -> Result<String, String> {
@@ -167,6 +172,15 @@ impl Nm {
 
 fn on_now() -> String {
     first_line(&fs::read_to_string(DEV).unwrap_or_default())
+}
+
+/// With the radio switched off, /dev/wifi is an empty line, then "off".
+fn off_now() -> bool {
+    is_off(&fs::read_to_string(DEV).unwrap_or_default())
+}
+
+fn is_off(text: &str) -> bool {
+    text.lines().nth(1) == Some("off")
 }
 
 /// /dev/wifi is the network's name, then its signal on a second line
@@ -259,6 +273,14 @@ mod tests {
         assert_eq!(first_line("Home\n-56\n"), "Home");
         assert_eq!(first_line("Home\n"), "Home");
         assert_eq!(first_line(""), "");
+    }
+
+    #[test]
+    fn the_radio_is_off_when_the_second_line_says_so() {
+        assert!(is_off("\noff\n"));
+        assert!(!is_off("Home\n-56\n"));
+        assert!(!is_off(""));
+        assert_eq!(first_line("\noff\n"), "");
     }
 
     #[test]
