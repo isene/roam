@@ -1,11 +1,11 @@
-//! SlopOS in place of NetworkManager: the same calls as nm.rs, on three
+//! Brix OS in place of NetworkManager: the same calls as nm.rs, on three
 //! files. /dev/wifi names the network the card is on, and a write to it
 //! makes the wifi brick read /etc/wifi anew and join; a write of "off"
 //! makes it leave and sleep until the next other write. /etc/wifi holds
 //! the saved networks, the first one tried first. /proc/log has the
 //! lines the brick wrote for each network its last scan heard.
 //!
-//! Built with `--no-default-features`; SlopOS has no system bus.
+//! Built with `--no-default-features`; Brix OS has no system bus.
 
 use std::fs;
 use std::time::{Duration, Instant};
@@ -46,7 +46,7 @@ pub struct Net {
     pub metered: bool,
 }
 
-/// SlopOS runs no VPN yet, so this list stays empty.
+/// Brix OS runs no VPN yet, so this list stays empty.
 #[derive(Clone)]
 pub struct Vpn {
     pub name: String,
@@ -71,7 +71,7 @@ pub enum Outcome {
 #[derive(Clone)]
 pub struct Nm;
 
-const NOT_YET: &str = "SlopOS cannot do that yet";
+const NOT_YET: &str = "Brix OS cannot do that yet";
 
 impl Nm {
     pub fn new() -> Result<Nm, String> {
@@ -151,7 +151,7 @@ impl Nm {
         fs::write(SAVED, without(&old, name)).map_err(|e| e.to_string())
     }
 
-    /// SlopOS is on one network at most, so to leave it is to switch
+    /// Brix OS is on one network at most, so to leave it is to switch
     /// the radio off; Enter on a network or w switches it on again.
     pub fn disconnect(&self, _active: &str) -> Result<(), String> {
         self.set_wifi(false)

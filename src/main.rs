@@ -12,7 +12,7 @@ mod nm;
 mod nm;
 #[cfg(feature = "nm")]
 mod watch;
-/// SlopOS has no metered count and nothing to watch yet.
+/// Brix OS has no metered count and nothing to watch yet.
 #[cfg(not(feature = "nm"))]
 mod watch {
     pub fn run() {
